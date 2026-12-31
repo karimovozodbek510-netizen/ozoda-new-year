@@ -531,7 +531,17 @@ function release(){
  if(stage !== 0) return;
 
  stage = 1;
+
+ startMusic(); // MUSIQA BOSHLANADI
+
  gift.classList.add("open");
+
+ $("heading").textContent =
+ "Sovg‘a ichida maktub bor ❤️";
+
+ $("instruction").textContent =
+ "Konvertni ochish uchun ustiga bosing";
+}
 
  $("heading").textContent =
  "Sovg‘a ichida maktub bor ❤️";
