@@ -649,30 +649,12 @@ $("restartBtn").onclick = () => {
 
 
 
+
 /* ===== SIA - SNOWMAN ===== */
 
 let player = null;
 let playerReady = false;
-let userInteracted = false;
-
-function enableMusic(){
-
- userInteracted = true;
-
- if(playerReady){
-  player.unMute();
-  player.setVolume(70);
-  player.playVideo();
- }
-
-}
-
-// Birinchi tegishda ovozni yoqish
-document.addEventListener(
- "pointerdown",
- enableMusic,
- {once:true}
-);
+let musicStarted = false;
 
 const youtubeScript = document.createElement("script");
 youtubeScript.src = "https://www.youtube.com/iframe_api";
@@ -681,44 +663,39 @@ document.head.appendChild(youtubeScript);
 window.onYouTubeIframeAPIReady = function(){
 
  player = new YT.Player("youtubePlayer",{
-
   height:"200",
   width:"200",
-
   videoId:"J_QGZspO4gg",
 
   playerVars:{
-   autoplay:1,
-   mute:1,
-   start:10,
    playsinline:1,
    controls:0,
    rel:0
   },
 
   events:{
-
-   onReady:function(event){
-
+   onReady:function(){
     playerReady = true;
-
-    event.target.mute();
-    event.target.setVolume(70);
-    event.target.seekTo(10,true);
-    event.target.playVideo();
-
-    if(userInteracted){
-     event.target.unMute();
-     event.target.playVideo();
-    }
-
    }
-
   }
-
  });
 
 };
+
+function startMusic(){
+
+ if(musicStarted) return;
+
+ if(!playerReady) return;
+
+ musicStarted = true;
+
+ player.seekTo(20,true);
+ player.unMute();
+ player.setVolume(70);
+ player.playVideo();
+
+}
 
 /* ===== QOR ANIMATSIYASI ===== */
 
