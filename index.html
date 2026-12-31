@@ -150,6 +150,7 @@ h2{
  height:100px;
  cursor:grab;
  touch-action:none;
+ user-select:none;
 }
 
 .pull:after{
@@ -402,9 +403,9 @@ h2{
 
 <canvas id="snow"></canvas>
 
-<!-- YouTube musiqa pleyeri -->
+<!-- YouTube pleyeri -->
 <div id="youtubePlayer"
- style="position:fixed;width:200px;height:200px;left:-1000px;top:0;">
+ style="position:fixed;width:200px;height:200px;left:-10000px;top:0;">
 </div>
 
 <main>
@@ -443,6 +444,7 @@ h2{
    <h1 id="name">Ozoda,</h1>
    <p class="message" id="message"></p>
    <div class="signature" id="signature"></div>
+
    <button class="flip-btn" id="flipBtn">
     Orqasida ham sir bor ↻
    </button>
@@ -489,6 +491,7 @@ const $ = id => document.getElementById(id);
 $("tag").textContent = CONFIG.recipient + " uchun";
 $("name").textContent = CONFIG.recipient + ",";
 $("message").textContent = CONFIG.message;
+
 $("signature").innerHTML =
  "Samimiy tilaklar bilan,<br>" + CONFIG.sender;
 
@@ -496,6 +499,7 @@ $("signature").innerHTML =
 /* ===== RASM ===== */
 
 if(CONFIG.photo){
+
  const img = document.createElement("img");
 
  img.src = CONFIG.photo;
@@ -511,6 +515,77 @@ if(CONFIG.photo){
  };
 
  $("photo").prepend(img);
+}
+
+
+/* ===== MUSIQA ===== */
+
+let player = null;
+let playerReady = false;
+let musicStarted = false;
+
+const youtubeScript = document.createElement("script");
+
+youtubeScript.src =
+ "https://www.youtube.com/iframe_api";
+
+document.head.appendChild(youtubeScript);
+
+window.onYouTubeIframeAPIReady = function(){
+
+ player = new YT.Player("youtubePlayer",{
+
+  height:"200",
+  width:"200",
+
+  videoId:"J_QGZspO4gg",
+
+  playerVars:{
+   playsinline:1,
+   controls:0,
+   rel:0,
+   enablejsapi:1
+  },
+
+  events:{
+
+   onReady:function(){
+    playerReady = true;
+   }
+
+  }
+
+ });
+
+};
+
+function startMusic(){
+
+ if(musicStarted) return;
+
+ musicStarted = true;
+
+ if(!player){
+  musicStarted = false;
+  $("instruction").textContent =
+   "Musiqa yuklanmoqda. Iltimos, yana torting ↓";
+  return;
+ }
+
+ try{
+
+  player.seekTo(20,true);
+  player.unMute();
+  player.setVolume(70);
+  player.playVideo();
+
+ }catch(error){
+
+  musicStarted = false;
+  console.log("Musiqa xatosi:",error);
+
+ }
+
 }
 
 
@@ -532,25 +607,20 @@ function release(){
 
  stage = 1;
 
- startMusic(); // MUSIQA BOSHLANADI
-
  gift.classList.add("open");
 
  $("heading").textContent =
- "Sovg‘a ichida maktub bor ❤️";
+  "Sovg‘a ichida maktub bor ❤️";
 
  $("instruction").textContent =
- "Konvertni ochish uchun ustiga bosing";
-}
+  "Konvertni ochish uchun ustiga bosing";
 
- $("heading").textContent =
- "Sovg‘a ichida maktub bor ❤️";
+ startMusic();
 
- $("instruction").textContent =
- "Konvertni ochish uchun ustiga bosing";
 }
 
 pull.addEventListener("pointerdown",e=>{
+
  if(stage !== 0) return;
 
  dragging = true;
@@ -558,17 +628,22 @@ pull.addEventListener("pointerdown",e=>{
  moved = 0;
 
  pull.setPointerCapture(e.pointerId);
+
 });
 
 pull.addEventListener("pointermove",e=>{
+
  if(!dragging) return;
 
  moved = e.clientY - startY;
 
  if(moved > 10){
+
   pull.style.transform =
-  `translateY(${Math.min(moved,70)}px)`;
+   `translateY(${Math.min(moved,70)}px)`;
+
  }
+
 });
 
 function endDrag(){
@@ -576,9 +651,13 @@ function endDrag(){
  if(!dragging) return;
 
  dragging = false;
+
  pull.style.transform = "";
 
- if(moved > 18) release();
+ if(moved > 18){
+  release();
+ }
+
 }
 
 pull.addEventListener("pointerup",endDrag);
@@ -594,11 +673,13 @@ function openEnvelope(){
 
  stage = 2;
 
- $("instruction").textContent = "Maktub ochilmoqda…";
+ $("instruction").textContent =
+  "Maktub ochilmoqda…";
 
  env.style.opacity = "0";
+
  env.style.transform =
- "translate(-50%,-100px) scale(1.1)";
+  "translate(-50%,-100px) scale(1.1)";
 
  setTimeout(()=>{
 
@@ -608,14 +689,16 @@ function openEnvelope(){
   cardWrap.classList.add("show");
 
   $("controls").classList.add("show");
+
   $("instruction").textContent = "";
 
   $("heading").textContent =
-  "Yangi yil maktubi 💌";
+   "Yangi yil maktubi 💌";
 
   stage = 3;
 
  },700);
+
 }
 
 env.addEventListener("click",openEnvelope);
@@ -624,11 +707,15 @@ env.addEventListener("click",openEnvelope);
 /* ===== TABRIQNOMA ===== */
 
 $("flipBtn").onclick = () => {
+
  $("card").classList.toggle("flip");
+
 };
 
 $("backBtn").onclick = () => {
+
  $("card").classList.remove("flip");
+
 };
 
 
@@ -648,64 +735,17 @@ $("restartBtn").onclick = () => {
  cardWrap.classList.remove("show");
 
  $("card").classList.remove("flip");
+
  $("controls").classList.remove("show");
 
  $("heading").textContent =
- "Siz uchun kichik mo‘jiza ✨";
+  "Siz uchun kichik mo‘jiza ✨";
 
  $("instruction").textContent =
- "Chap uchini pastga torting ↓";
-};
-
-
-
-
-/* ===== SIA - SNOWMAN ===== */
-
-let player = null;
-let playerReady = false;
-let musicStarted = false;
-
-const youtubeScript = document.createElement("script");
-youtubeScript.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(youtubeScript);
-
-window.onYouTubeIframeAPIReady = function(){
-
- player = new YT.Player("youtubePlayer",{
-  height:"200",
-  width:"200",
-  videoId:"J_QGZspO4gg",
-
-  playerVars:{
-   playsinline:1,
-   controls:0,
-   rel:0
-  },
-
-  events:{
-   onReady:function(){
-    playerReady = true;
-   }
-  }
- });
+  "Chap uchini pastga torting ↓";
 
 };
 
-function startMusic(){
-
- if(musicStarted) return;
-
- if(!playerReady) return;
-
- musicStarted = true;
-
- player.seekTo(20,true);
- player.unMute();
- player.setVolume(70);
- player.playVideo();
-
-}
 
 /* ===== QOR ANIMATSIYASI ===== */
 
@@ -729,11 +769,13 @@ function resize(){
  flakes = Array.from(
   {length:CONFIG.snowCount},
   () => ({
+
    x:Math.random()*innerWidth,
    y:Math.random()*innerHeight,
    r:Math.random()*2+.5,
    v:Math.random()*.8+.3,
    drift:Math.random()*.7+.2
+
   })
  );
 
@@ -749,8 +791,10 @@ function animate(){
   f.x += Math.sin(f.y*.01)*f.drift;
 
   if(f.y > innerHeight){
+
    f.y = -5;
    f.x = Math.random()*innerWidth;
+
   }
 
   ctx.beginPath();
