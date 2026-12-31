@@ -30,26 +30,13 @@ body{
  z-index:5;
 }
 
-.music{
- position:fixed;
- top:15px;
- left:15px;
- z-index:10;
- border:1px solid #ffffff55;
- border-radius:25px;
- padding:10px 16px;
- background:#17232bcc;
- color:white;
- cursor:pointer;
-}
-
 main{
  width:100%;
  min-height:100vh;
  display:flex;
  align-items:center;
  justify-content:center;
- padding:70px 15px 30px;
+ padding:30px 15px;
 }
 
 .scene{
@@ -415,10 +402,6 @@ h2{
 
 <canvas id="snow"></canvas>
 
-<button class="music" id="musicBtn">
- ♫ Musiqa: o‘chiq
-</button>
-
 <!-- YouTube musiqa pleyeri -->
 <div id="youtubePlayer"
  style="position:fixed;width:200px;height:200px;left:-1000px;top:0;">
@@ -665,12 +648,10 @@ $("restartBtn").onclick = () => {
 };
 
 
-/* ===== SIA - SNOWMAN MUSIQASI ===== */
-/* YouTube qo‘shig‘i 0:10 dan boshlanadi */
+/* ===== SIA - SNOWMAN ===== */
+/* Avtomatik ijro, 0:10 dan */
 
-let musicOn = false;
 let player = null;
-let playerReady = false;
 
 const youtubeScript = document.createElement("script");
 youtubeScript.src = "https://www.youtube.com/iframe_api";
@@ -686,61 +667,25 @@ window.onYouTubeIframeAPIReady = function(){
   videoId:"J_QGZspO4gg",
 
   playerVars:{
+   autoplay:1,
    start:10,
    playsinline:1,
-   controls:0
+   controls:0,
+   rel:0
   },
 
   events:{
 
-   onReady:function(){
-    playerReady = true;
-   },
+   onReady:function(event){
 
-   onStateChange:function(event){
-
-    if(event.data === YT.PlayerState.ENDED){
-     musicOn = false;
-     $("musicBtn").textContent =
-     "♫ Musiqa: o‘chiq";
-    }
+    event.target.seekTo(10,true);
+    event.target.playVideo();
 
    }
 
   }
 
  });
-
-};
-
-$("musicBtn").onclick = function(){
-
- if(!playerReady){
-  $("musicBtn").textContent =
-  "♫ Musiqa yuklanmoqda...";
-  return;
- }
-
- if(!musicOn){
-
-  player.seekTo(10,true);
-  player.playVideo();
-
-  musicOn = true;
-
-  $("musicBtn").textContent =
-  "♫ Musiqa: yoqilgan";
-
- }else{
-
-  player.pauseVideo();
-
-  musicOn = false;
-
-  $("musicBtn").textContent =
-  "♫ Musiqa: o‘chiq";
-
- }
 
 };
 
