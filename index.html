@@ -648,10 +648,31 @@ $("restartBtn").onclick = () => {
 };
 
 
+
 /* ===== SIA - SNOWMAN ===== */
-/* Avtomatik ijro, 0:10 dan */
 
 let player = null;
+let playerReady = false;
+let userInteracted = false;
+
+function enableMusic(){
+
+ userInteracted = true;
+
+ if(playerReady){
+  player.unMute();
+  player.setVolume(70);
+  player.playVideo();
+ }
+
+}
+
+// Birinchi tegishda ovozni yoqish
+document.addEventListener(
+ "pointerdown",
+ enableMusic,
+ {once:true}
+);
 
 const youtubeScript = document.createElement("script");
 youtubeScript.src = "https://www.youtube.com/iframe_api";
@@ -668,6 +689,7 @@ window.onYouTubeIframeAPIReady = function(){
 
   playerVars:{
    autoplay:1,
+   mute:1,
    start:10,
    playsinline:1,
    controls:0,
@@ -678,8 +700,17 @@ window.onYouTubeIframeAPIReady = function(){
 
    onReady:function(event){
 
+    playerReady = true;
+
+    event.target.mute();
+    event.target.setVolume(70);
     event.target.seekTo(10,true);
     event.target.playVideo();
+
+    if(userInteracted){
+     event.target.unMute();
+     event.target.playVideo();
+    }
 
    }
 
@@ -688,7 +719,6 @@ window.onYouTubeIframeAPIReady = function(){
  });
 
 };
-
 
 /* ===== QOR ANIMATSIYASI ===== */
 
